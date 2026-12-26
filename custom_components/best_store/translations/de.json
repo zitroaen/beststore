@@ -1,0 +1,289 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "GitHub-Konto hinzufügen",
+        "description": "Der Store liest nur. Weitere Konten kannst du später genauso hinzufügen.",
+        "menu_options": {
+          "app": "Bei GitHub anmelden",
+          "token": "Zugriffstoken eingeben"
+        }
+      },
+      "reauth": {
+        "title": "Neu bei GitHub anmelden",
+        "description": "GitHub akzeptiert die Anmeldung nicht mehr.",
+        "menu_options": {
+          "app": "Bei GitHub anmelden",
+          "token": "Zugriffstoken eingeben"
+        }
+      },
+      "reconfigure": {
+        "title": "Anmeldung ändern",
+        "menu_options": {
+          "app": "Bei GitHub anmelden",
+          "token": "Zugriffstoken eingeben"
+        }
+      },
+      "token": {
+        "title": "Zugriffstoken",
+        "description": "[Token auf GitHub erstellen]({url}): „Fine-grained“, nur die gewünschten Repositories, Berechtigung „Contents: Read-only“.",
+        "data": {
+          "token": "Token"
+        }
+      },
+      "app": {
+        "title": "Bei GitHub anmelden",
+        "description": "Dafür ist einmalig eine eigene [GitHub App]({url}) nötig: „Device Flow“ einschalten, Webhook ausschalten, Berechtigung „Contents: Read-only“.",
+        "data": {
+          "client_id": "Client ID",
+          "app_slug": "Kurzname der App (aus ihrer Adresse)"
+        }
+      }
+    },
+    "progress": {
+      "wait_for_device": "1. Öffne [{url}]({url}) und gib diesen Code ein:\n\n# {code}\n\n2. Gib der App danach [Zugriff auf deine Repositories]({install_url})."
+    },
+    "error": {
+      "invalid_auth": "GitHub akzeptiert dieses Token nicht.",
+      "cannot_connect": "GitHub ist gerade nicht erreichbar.",
+      "app_rejected": "GitHub kennt diese Client ID nicht, oder „Device Flow“ ist bei der App ausgeschaltet."
+    },
+    "abort": {
+      "already_configured": "Dieses Token ist schon eingetragen.",
+      "wrong_account": "Das ist ein anderes GitHub-Konto. Füge es als weiteres Konto hinzu.",
+      "cannot_connect": "GitHub ist gerade nicht erreichbar.",
+      "code_expired": "Der Code ist abgelaufen. Bitte neu starten.",
+      "sign_in_failed": "Die Anmeldung wurde abgelehnt.",
+      "reauth_successful": "Wieder angemeldet.",
+      "reconfigure_successful": "Gespeichert."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Einstellungen",
+        "data": {
+          "interval": "Nach neuen Versionen suchen alle",
+          "keep_versions": "Alte Versionen aufheben"
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "repository": {
+      "entry_type": "Repository",
+      "initiate_flow": {
+        "user": "Repository hinzufügen",
+        "reconfigure": "Einstellungen"
+      },
+      "step": {
+        "user": {
+          "title": "Repository hinzufügen",
+          "data": {
+            "repository": "Repository",
+            "kind": "Art",
+            "apply": "Updates von Integrationen anwenden",
+            "auto_update": "Neue Versionen automatisch installieren",
+            "auto_rollback": "Bei Startfehler zur vorigen Version zurück",
+            "prerelease": "Auch Vorabversionen anbieten",
+            "source": "Versionen beziehen aus",
+            "branch": "Branch (leer = Standard)",
+            "filename": "Dateiname der Karte (leer = automatisch)",
+            "remove_files": "Beim Entfernen auch die Dateien löschen"
+          },
+          "data_description": {
+            "repository": "Aus der Liste wählen oder als besitzer/name eingeben. 🔒 steht für privat.",
+            "apply": "Karten brauchen nie einen Neustart.",
+            "auto_rollback": "Gilt für Integrationen, die ohne Neustart aktualisiert werden."
+          }
+        },
+        "reconfigure": {
+          "title": "{repository}",
+          "data": {
+            "kind": "Art",
+            "apply": "Updates von Integrationen anwenden",
+            "auto_update": "Neue Versionen automatisch installieren",
+            "auto_rollback": "Bei Startfehler zur vorigen Version zurück",
+            "prerelease": "Auch Vorabversionen anbieten",
+            "source": "Versionen beziehen aus",
+            "branch": "Branch (leer = Standard)",
+            "filename": "Dateiname der Karte (leer = automatisch)",
+            "remove_files": "Beim Entfernen auch die Dateien löschen"
+          },
+          "data_description": {
+            "apply": "Karten brauchen nie einen Neustart.",
+            "auto_rollback": "Gilt für Integrationen, die ohne Neustart aktualisiert werden."
+          }
+        },
+        "takeover": {
+          "title": "Vorhandene Installation übernehmen?",
+          "description": "„{domain}“ ist bereits installiert. Der Store ersetzt die Dateien durch die aus {repository} und sichert die alten vorher. Einstellungen und Entitäten bleiben. Entferne das Repository danach aus dem Marketplace, aber lösche dabei nicht die Integration."
+        }
+      },
+      "error": {
+        "invalid_repository": "Bitte als besitzer/name eingeben.",
+        "already_added": "Dieses Repository ist schon im Store.",
+        "no_access": "Nicht gefunden, oder dieses Konto hat keinen Zugriff. Gib das Repository beim Token oder bei der GitHub App frei.",
+        "invalid_auth": "GitHub akzeptiert die Anmeldung nicht mehr.",
+        "cannot_connect": "GitHub ist gerade nicht erreichbar."
+      },
+      "abort": {
+        "not_itself": "Der Store kann sich nicht selbst verwalten.",
+        "reconfigure_successful": "Gespeichert."
+      }
+    }
+  },
+  "selector": {
+    "kind": {
+      "options": {
+        "auto": "Automatisch erkennen",
+        "card": "Karte",
+        "integration": "Integration"
+      }
+    },
+    "source": {
+      "options": {
+        "auto": "Releases, sonst Branch",
+        "release": "Nur Releases",
+        "branch": "Immer neuester Stand des Branches"
+      }
+    },
+    "apply": {
+      "options": {
+        "live": "Ohne Neustart, wenn möglich",
+        "restart": "Immer erst nach einem Neustart"
+      }
+    }
+  },
+  "entity": {
+    "button": {
+      "check": {
+        "name": "Nach Updates suchen"
+      },
+      "rollback": {
+        "name": "Vorige Version"
+      }
+    }
+  },
+  "issues": {
+    "restart": {
+      "title": "{repository} {version}: Neustart nötig",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Home Assistant neu starten?",
+            "description": "{repository} {version} ist installiert und wird mit dem Neustart aktiv.\n\nGrund: {reason}"
+          }
+        }
+      }
+    },
+    "failed": {
+      "title": "{repository} {version} läuft nicht",
+      "description": "Meldung: {error}"
+    },
+    "rolled_back": {
+      "title": "{repository}: Update zurückgenommen",
+      "description": "Version {version} ließ sich nicht starten. {old_version} ist wieder aktiv.\n\nMeldung: {error}"
+    },
+    "yaml_resource": {
+      "title": "{repository}: Ressource von Hand eintragen",
+      "description": "Deine Dashboard-Ressourcen stehen in YAML. Trage dort als Modul ein:\n\n`{url}`"
+    },
+    "still_used": {
+      "title": "{repository} ist noch eingerichtet",
+      "description": "Die Dateien von „{domain}“ bleiben, weil die Integration noch eingerichtet ist. Lösche zuerst ihre Einträge unter Geräte & Dienste und dann den Ordner in custom_components."
+    }
+  },
+  "exceptions": {
+    "kind_changed": {
+      "message": "{repository} enthält jetzt etwas anderes als bisher. Entferne es aus dem Store und füge es neu hinzu."
+    },
+    "not_itself": {
+      "message": "Der Store kann sich nicht selbst verwalten."
+    },
+    "already_there": {
+      "message": "„{domain}“ ist bereits aus einer anderen Quelle installiert. Füge das Repository neu hinzu und bestätige die Übernahme."
+    },
+    "ha_too_old": {
+      "message": "Diese Version braucht Home Assistant {version} oder neuer."
+    },
+    "rolled_back": {
+      "message": "Version {version} ließ sich nicht starten, {old_version} ist wieder aktiv. Meldung: {error}"
+    },
+    "no_backup": {
+      "message": "Für {repository} gibt es keine gesicherte vorige Version."
+    },
+    "no_version": {
+      "message": "Für {repository} wurde diese Version nicht gefunden."
+    },
+    "download_failed": {
+      "message": "{repository} konnte nicht installiert werden: {error}"
+    },
+    "write_failed": {
+      "message": "Die Dateien von {repository} konnten nicht geschrieben werden: {error}"
+    },
+    "unknown_repository": {
+      "message": "{repository} ist nicht im Store."
+    },
+    "reason_chosen": {
+      "message": "Du hast für dieses Repository eingestellt, dass Updates erst nach einem Neustart gelten."
+    },
+    "reason_pending": {
+      "message": "Es wartet bereits ein früheres Update auf den Neustart."
+    },
+    "reason_internals": {
+      "message": "Der Austausch im laufenden Betrieb passt nicht zu dieser Version von Home Assistant."
+    },
+    "reason_entry_state": {
+      "message": "Ein Eintrag der Integration ist in einem Zustand, der sich nur durch einen Neustart lösen lässt."
+    },
+    "reason_no_unload": {
+      "message": "Die Integration kann nicht entladen werden (async_unload_entry fehlt)."
+    },
+    "reason_unload_failed": {
+      "message": "Die laufende Version ließ sich nicht beenden."
+    },
+    "reason_yaml": {
+      "message": "Die Integration ist in der configuration.yaml eingerichtet."
+    },
+    "reason_requirements": {
+      "message": "Die neue Version braucht eine andere Version eines Python-Pakets, das gerade benutzt wird."
+    },
+    "reason_used_by_other": {
+      "message": "Eine andere aktive Integration baut darauf auf."
+    },
+    "reason_thread": {
+      "message": "Die Integration lässt einen eigenen Hintergrundprozess laufen."
+    }
+  },
+  "services": {
+    "install": {
+      "name": "Version installieren",
+      "description": "Installiert die neueste oder eine bestimmte Version.",
+      "fields": {
+        "repository": {
+          "name": "Repository",
+          "description": "Als besitzer/name."
+        },
+        "version": {
+          "name": "Version",
+          "description": "Leer für die neueste."
+        }
+      }
+    },
+    "rollback": {
+      "name": "Vorige Version zurückholen",
+      "description": "Stellt die zuletzt gesicherte Version wieder her.",
+      "fields": {
+        "repository": {
+          "name": "Repository",
+          "description": "Als besitzer/name."
+        }
+      }
+    },
+    "refresh": {
+      "name": "Nach Updates suchen",
+      "description": "Fragt GitHub sofort nach neuen Versionen."
+    }
+  }
+}
