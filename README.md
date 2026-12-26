@@ -43,6 +43,14 @@ Dann wird die neue Version abgelegt, und unter **Reparaturen** steht der Grund m
 
 Home Assistant sieht diesen Austausch nicht offiziell vor. Passt er nach einem großen Update nicht mehr, fällt der Store auf den Neustart zurück.
 
+## Aus dem Marketplace übernehmen
+
+Ist ein Repository schon über den Marketplace installiert, füge es im Best Store einfach hinzu und bestätige die Übernahme. **Vorher im Marketplace nichts löschen:** Dort müssten bei einer Integration erst alle Einträge entfernt werden, und damit gingen ihre Einstellungen verloren.
+
+Bei der Übernahme wechselt nur die Verwaltung. Version, Dateien, Einträge, Entitäten und Einstellungen einer Integration bleiben unverändert, nichts wird neu gestartet und nichts aktualisiert. Bei Karten wird die Datei kopiert und die Dashboard-Ressource umgestellt. Die alte Datei unter `www/community` bleibt liegen.
+
+Die Update-Entität des Marketplace verschwindet, Best Store legt eine eigene an. Automationen, die die alte verwenden, müssen angepasst werden. Klappt die Übergabe nicht, bleibt der Marketplace zuständig.
+
 ## Mitteilungen
 
 Unter **Best Store → Zahnrad am GitHub-Konto** wählst du, wobei eine Mitteilung kommt (automatisch aktualisiert, Neustart nötig, automatisches Update fehlgeschlagen, von Hand geändert) und wohin sie geht (Glocke in Home Assistant, einzelne Handys).
