@@ -125,6 +125,10 @@
         "takeover": {
           "title": "Take over the existing installation?",
           "description": "\"{domain}\" is already installed. The store replaces its files with those from {repository} and backs up the old ones first. Settings and entities stay."
+        },
+        "from_marketplace": {
+          "title": "Take over from the Marketplace?",
+          "description": "{repository} {version} was installed by the Marketplace. Best Store takes over: files, version, setup and settings stay as they are, nothing is restarted. The repository then disappears from the Marketplace, including its update entity.\n\nDo not delete anything there first."
         }
       },
       "error": {
@@ -136,7 +140,8 @@
       },
       "abort": {
         "not_itself": "The store cannot manage itself.",
-        "reconfigure_successful": "Saved."
+        "reconfigure_successful": "Saved.",
+        "no_handover": "The Marketplace manages this repository and cannot hand it over right now: {error}. Nothing was changed."
       }
     }
   },
@@ -222,6 +227,10 @@
     "still_used": {
       "title": "{repository} is still set up",
       "description": "The files of \"{domain}\" stay because the integration is still set up. First delete its entries under Devices & services, then the folder in custom_components."
+    },
+    "handover_failed": {
+      "title": "{repository} was not taken over",
+      "description": "The Marketplace still manages it, everything works as before.\n\nMessage: {error}"
     }
   },
   "exceptions": {
@@ -308,6 +317,9 @@
     },
     "notify_failed": {
       "message": "Version {version} could not be installed, {old_version} stays active. {error}"
+    },
+    "handover_failed": {
+      "message": "{repository} could not be taken over from the Marketplace: {error}"
     }
   },
   "services": {

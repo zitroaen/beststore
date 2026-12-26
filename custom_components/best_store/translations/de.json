@@ -125,6 +125,10 @@
         "takeover": {
           "title": "Vorhandene Installation übernehmen?",
           "description": "„{domain}“ ist bereits installiert. Der Store ersetzt die Dateien durch die aus {repository} und sichert die alten vorher. Einstellungen und Entitäten bleiben. Entferne das Repository danach aus dem Marketplace, aber lösche dabei nicht die Integration."
+        },
+        "from_marketplace": {
+          "title": "Aus dem Marketplace übernehmen?",
+          "description": "{repository} {version} ist über den Marketplace installiert. Der Best Store übernimmt die Verwaltung: Dateien, Version, Einrichtung und Einstellungen bleiben unverändert, es wird nichts neu gestartet. Danach verschwindet das Repository aus dem Marketplace, auch dessen Update-Entität.\n\nLösche dort vorher nichts."
         }
       },
       "error": {
@@ -136,7 +140,8 @@
       },
       "abort": {
         "not_itself": "Der Store kann sich nicht selbst verwalten.",
-        "reconfigure_successful": "Gespeichert."
+        "reconfigure_successful": "Gespeichert.",
+        "no_handover": "Der Marketplace verwaltet dieses Repository und kann es gerade nicht abgeben: {error}. Es wurde nichts geändert."
       }
     }
   },
@@ -222,6 +227,10 @@
     "still_used": {
       "title": "{repository} ist noch eingerichtet",
       "description": "Die Dateien von „{domain}“ bleiben, weil die Integration noch eingerichtet ist. Lösche zuerst ihre Einträge unter Geräte & Dienste und dann den Ordner in custom_components."
+    },
+    "handover_failed": {
+      "title": "{repository} wurde nicht übernommen",
+      "description": "Der Marketplace verwaltet es weiter, alles läuft wie bisher.\n\nMeldung: {error}"
     }
   },
   "exceptions": {
@@ -308,6 +317,9 @@
     },
     "notify_failed": {
       "message": "Version {version} konnte nicht installiert werden, {old_version} bleibt aktiv. {error}"
+    },
+    "handover_failed": {
+      "message": "{repository} konnte nicht aus dem Marketplace übernommen werden: {error}"
     }
   },
   "services": {
