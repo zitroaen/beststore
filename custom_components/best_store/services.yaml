@@ -1,0 +1,19 @@
+install:
+  fields:
+    repository:
+      required: true
+      example: zitroaen/bestheatingcard
+      selector:
+        text:
+    version:
+      example: v1.2.0
+      selector:
+        text:
+rollback:
+  fields:
+    repository:
+      required: true
+      example: zitroaen/bestheatingcard
+      selector:
+        text:
+refresh:

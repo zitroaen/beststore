@@ -1,0 +1,289 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add a GitHub account",
+        "description": "The store only reads. You can add more accounts later in the same way.",
+        "menu_options": {
+          "app": "Sign in with GitHub",
+          "token": "Enter an access token"
+        }
+      },
+      "reauth": {
+        "title": "Sign in to GitHub again",
+        "description": "GitHub no longer accepts the sign-in.",
+        "menu_options": {
+          "app": "Sign in with GitHub",
+          "token": "Enter an access token"
+        }
+      },
+      "reconfigure": {
+        "title": "Change the sign-in",
+        "menu_options": {
+          "app": "Sign in with GitHub",
+          "token": "Enter an access token"
+        }
+      },
+      "token": {
+        "title": "Access token",
+        "description": "[Create a token on GitHub]({url}): fine-grained, only the repositories you want, permission \"Contents: Read-only\".",
+        "data": {
+          "token": "Token"
+        }
+      },
+      "app": {
+        "title": "Sign in with GitHub",
+        "description": "This needs your own [GitHub App]({url}) once: enable device flow, disable the webhook, permission \"Contents: Read-only\".",
+        "data": {
+          "client_id": "Client ID",
+          "app_slug": "Short name of the app (from its address)"
+        }
+      }
+    },
+    "progress": {
+      "wait_for_device": "1. Open [{url}]({url}) and enter this code:\n\n# {code}\n\n2. Then give the app [access to your repositories]({install_url})."
+    },
+    "error": {
+      "invalid_auth": "GitHub does not accept this token.",
+      "cannot_connect": "GitHub cannot be reached right now.",
+      "app_rejected": "GitHub does not know this client ID, or device flow is disabled for the app."
+    },
+    "abort": {
+      "already_configured": "This token is already set up.",
+      "wrong_account": "That is a different GitHub account. Add it as another account.",
+      "cannot_connect": "GitHub cannot be reached right now.",
+      "code_expired": "The code has expired. Please start again.",
+      "sign_in_failed": "The sign-in was denied.",
+      "reauth_successful": "Signed in again.",
+      "reconfigure_successful": "Saved."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Settings",
+        "data": {
+          "interval": "Look for new versions every",
+          "keep_versions": "Old versions to keep"
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "repository": {
+      "entry_type": "Repository",
+      "initiate_flow": {
+        "user": "Add repository",
+        "reconfigure": "Settings"
+      },
+      "step": {
+        "user": {
+          "title": "Add repository",
+          "data": {
+            "repository": "Repository",
+            "kind": "Type",
+            "apply": "Apply integration updates",
+            "auto_update": "Install new versions automatically",
+            "auto_rollback": "Return to the previous version if the new one fails to start",
+            "prerelease": "Offer pre-releases too",
+            "source": "Take versions from",
+            "branch": "Branch (empty = default)",
+            "filename": "Card file name (empty = automatic)",
+            "remove_files": "Delete the files when removing"
+          },
+          "data_description": {
+            "repository": "Pick from the list or type owner/name. 🔒 means private.",
+            "apply": "Cards never need a restart.",
+            "auto_rollback": "For integrations updated without a restart."
+          }
+        },
+        "reconfigure": {
+          "title": "{repository}",
+          "data": {
+            "kind": "Type",
+            "apply": "Apply integration updates",
+            "auto_update": "Install new versions automatically",
+            "auto_rollback": "Return to the previous version if the new one fails to start",
+            "prerelease": "Offer pre-releases too",
+            "source": "Take versions from",
+            "branch": "Branch (empty = default)",
+            "filename": "Card file name (empty = automatic)",
+            "remove_files": "Delete the files when removing"
+          },
+          "data_description": {
+            "apply": "Cards never need a restart.",
+            "auto_rollback": "For integrations updated without a restart."
+          }
+        },
+        "takeover": {
+          "title": "Take over the existing installation?",
+          "description": "\"{domain}\" is already installed. The store replaces its files with those from {repository} and backs up the old ones first. Settings and entities stay."
+        }
+      },
+      "error": {
+        "invalid_repository": "Please enter owner/name.",
+        "already_added": "This repository is already in the store.",
+        "no_access": "Not found, or this account has no access. Allow the repository for the token or the GitHub App.",
+        "invalid_auth": "GitHub no longer accepts the sign-in.",
+        "cannot_connect": "GitHub cannot be reached right now."
+      },
+      "abort": {
+        "not_itself": "The store cannot manage itself.",
+        "reconfigure_successful": "Saved."
+      }
+    }
+  },
+  "selector": {
+    "kind": {
+      "options": {
+        "auto": "Detect automatically",
+        "card": "Card",
+        "integration": "Integration"
+      }
+    },
+    "source": {
+      "options": {
+        "auto": "Releases, otherwise branch",
+        "release": "Releases only",
+        "branch": "Always the newest state of the branch"
+      }
+    },
+    "apply": {
+      "options": {
+        "live": "Without a restart if possible",
+        "restart": "Always after a restart"
+      }
+    }
+  },
+  "entity": {
+    "button": {
+      "check": {
+        "name": "Check for updates"
+      },
+      "rollback": {
+        "name": "Previous version"
+      }
+    }
+  },
+  "issues": {
+    "restart": {
+      "title": "{repository} {version}: restart needed",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Restart Home Assistant?",
+            "description": "{repository} {version} is installed and becomes active with the restart.\n\nReason: {reason}"
+          }
+        }
+      }
+    },
+    "failed": {
+      "title": "{repository} {version} does not work",
+      "description": "Message: {error}"
+    },
+    "rolled_back": {
+      "title": "{repository}: update undone",
+      "description": "Version {version} did not start. {old_version} is active again.\n\nMessage: {error}"
+    },
+    "yaml_resource": {
+      "title": "{repository}: add the resource by hand",
+      "description": "Your dashboard resources are kept in YAML. Add this there as a module:\n\n`{url}`"
+    },
+    "still_used": {
+      "title": "{repository} is still set up",
+      "description": "The files of \"{domain}\" stay because the integration is still set up. First delete its entries under Devices & services, then the folder in custom_components."
+    }
+  },
+  "exceptions": {
+    "kind_changed": {
+      "message": "{repository} now holds something else. Remove it from the store and add it again."
+    },
+    "not_itself": {
+      "message": "The store cannot manage itself."
+    },
+    "already_there": {
+      "message": "\"{domain}\" is already installed from another source. Add the repository again and confirm taking it over."
+    },
+    "ha_too_old": {
+      "message": "This version needs Home Assistant {version} or newer."
+    },
+    "rolled_back": {
+      "message": "Version {version} did not start, {old_version} is active again. Message: {error}"
+    },
+    "no_backup": {
+      "message": "There is no saved previous version of {repository}."
+    },
+    "no_version": {
+      "message": "This version of {repository} was not found."
+    },
+    "download_failed": {
+      "message": "{repository} could not be installed: {error}"
+    },
+    "write_failed": {
+      "message": "The files of {repository} could not be written: {error}"
+    },
+    "unknown_repository": {
+      "message": "{repository} is not in the store."
+    },
+    "reason_chosen": {
+      "message": "You chose for this repository that updates apply after a restart."
+    },
+    "reason_pending": {
+      "message": "An earlier update is already waiting for a restart."
+    },
+    "reason_internals": {
+      "message": "Live replacement does not fit this version of Home Assistant."
+    },
+    "reason_entry_state": {
+      "message": "An entry of the integration is in a state only a restart can solve."
+    },
+    "reason_no_unload": {
+      "message": "The integration cannot be unloaded (async_unload_entry is missing)."
+    },
+    "reason_unload_failed": {
+      "message": "The running version could not be stopped."
+    },
+    "reason_yaml": {
+      "message": "The integration is set up in configuration.yaml."
+    },
+    "reason_requirements": {
+      "message": "The new version needs a different version of a Python package that is in use."
+    },
+    "reason_used_by_other": {
+      "message": "Another active integration builds on it."
+    },
+    "reason_thread": {
+      "message": "The integration runs its own background thread."
+    }
+  },
+  "services": {
+    "install": {
+      "name": "Install version",
+      "description": "Installs the newest or a specific version.",
+      "fields": {
+        "repository": {
+          "name": "Repository",
+          "description": "As owner/name."
+        },
+        "version": {
+          "name": "Version",
+          "description": "Empty for the newest."
+        }
+      }
+    },
+    "rollback": {
+      "name": "Return to the previous version",
+      "description": "Restores the last saved version.",
+      "fields": {
+        "repository": {
+          "name": "Repository",
+          "description": "As owner/name."
+        }
+      }
+    },
+    "refresh": {
+      "name": "Check for updates",
+      "description": "Asks GitHub for new versions now."
+    }
+  }
+}

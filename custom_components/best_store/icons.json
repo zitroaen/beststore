@@ -1,0 +1,4 @@
+{
+  "entity": {"button": {"check": {"default": "mdi:cloud-search-outline"}, "rollback": {"default": "mdi:history"}}},
+  "services": {"install": {"service": "mdi:download"}, "rollback": {"service": "mdi:history"}, "refresh": {"service": "mdi:cloud-search-outline"}}
+}
