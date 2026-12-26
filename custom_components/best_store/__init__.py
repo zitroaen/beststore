@@ -13,11 +13,11 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.typing import ConfigType
 
-from .const import CONF_REMOVE_FILES, CONF_REPO, DOMAIN
+from .const import CONF_NOTIFY_ENABLED, CONF_REMOVE_FILES, CONF_REPO, DOMAIN
 from .manager import AccountCoordinator, Installer, StoreEntry, repo_options
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
-PLATFORMS = [Platform.BUTTON, Platform.UPDATE]
+PLATFORMS = [Platform.BUTTON, Platform.SENSOR, Platform.SWITCH, Platform.UPDATE]
 
 
 def _make_www(path: Path) -> bool:
@@ -100,7 +100,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: StoreEntry) -> bool:
 
 def _fingerprint(entry: StoreEntry) -> tuple:
     return (
-        dict(entry.options),
+        {k: v for k, v in entry.options.items() if k != CONF_NOTIFY_ENABLED},
         {k: (dict(s.data), s.title) for k, s in entry.subentries.items()},
     )
 

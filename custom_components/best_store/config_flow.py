@@ -39,6 +39,10 @@ from .const import (
     CONF_KEEP,
     CONF_KIND,
     CONF_LOGIN,
+    CONF_NOTIFY,
+    CONF_NOTIFY_ENABLED,
+    CONF_NOTIFY_EVENTS,
+    CONF_NOTIFY_TARGETS,
     CONF_PRERELEASE,
     CONF_REMOVE_FILES,
     CONF_REPO,
@@ -47,15 +51,19 @@ from .const import (
     CONF_TOKEN,
     DEFAULT_INTERVAL,
     DEFAULT_KEEP,
+    DEFAULT_NOTIFY_EVENTS,
+    DEFAULT_NOTIFY_TARGETS,
     DOMAIN,
     GITHUB_APP_SLUG,
     GITHUB_CLIENT_ID,
     KIND_CARD,
     KINDS,
     LOGGER,
+    NOTIFY_EVENTS,
     REPO_DEFAULTS,
     SOURCES,
     SUBENTRY_REPO,
+    TARGET_HA,
 )
 from .github import (
     GitHubAuthError,
@@ -65,6 +73,7 @@ from .github import (
     device_start,
     device_wait,
 )
+from .messages import push_services
 
 
 def _password() -> sel.TextSelector:
@@ -247,9 +256,14 @@ class AccountOptions(OptionsFlow):
                 data={
                     CONF_INTERVAL: int(user_input[CONF_INTERVAL]),
                     CONF_KEEP: int(user_input[CONF_KEEP]),
+                    CONF_NOTIFY_TARGETS: user_input[CONF_NOTIFY_TARGETS],
+                    CONF_NOTIFY_EVENTS: user_input[CONF_NOTIFY_EVENTS],
+                    CONF_NOTIFY_ENABLED: self.config_entry.options.get(CONF_NOTIFY_ENABLED, True),
                 }
             )
         box = sel.NumberSelectorMode.BOX
+        chosen = self.config_entry.options.get(CONF_NOTIFY_TARGETS, [])
+        targets = list(dict.fromkeys([TARGET_HA, *push_services(self.hass), *chosen]))
         schema = vol.Schema(
             {
                 vol.Required(CONF_INTERVAL, default=DEFAULT_INTERVAL): sel.NumberSelector(
@@ -259,6 +273,18 @@ class AccountOptions(OptionsFlow):
                 ),
                 vol.Required(CONF_KEEP, default=DEFAULT_KEEP): sel.NumberSelector(
                     sel.NumberSelectorConfig(min=1, max=20, step=1, mode=box)
+                ),
+                vol.Required(CONF_NOTIFY_EVENTS, default=DEFAULT_NOTIFY_EVENTS): sel.SelectSelector(
+                    sel.SelectSelectorConfig(
+                        options=NOTIFY_EVENTS, translation_key="notify_events", multiple=True,
+                        mode=sel.SelectSelectorMode.LIST,
+                    )
+                ),
+                vol.Required(CONF_NOTIFY_TARGETS, default=DEFAULT_NOTIFY_TARGETS): sel.SelectSelector(
+                    sel.SelectSelectorConfig(
+                        options=targets, translation_key="notify_targets", multiple=True,
+                        mode=sel.SelectSelectorMode.LIST,
+                    )
                 ),
             }
         )
@@ -274,6 +300,7 @@ def _repo_schema() -> dict[Any, Any]:
         vol.Required(CONF_KIND, default=d[CONF_KIND]): _choice(KINDS, "kind"),
         vol.Required(CONF_APPLY, default=d[CONF_APPLY]): _choice(APPLIES, "apply"),
         vol.Required(CONF_AUTO_UPDATE, default=d[CONF_AUTO_UPDATE]): bool,
+        vol.Required(CONF_NOTIFY, default=d[CONF_NOTIFY]): bool,
         vol.Required(CONF_AUTO_ROLLBACK, default=d[CONF_AUTO_ROLLBACK]): bool,
         vol.Required(CONF_PRERELEASE, default=d[CONF_PRERELEASE]): bool,
         vol.Required(CONF_SOURCE, default=d[CONF_SOURCE]): _choice(SOURCES, "source"),

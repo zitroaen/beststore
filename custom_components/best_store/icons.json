@@ -1,4 +1,36 @@
 {
-  "entity": {"button": {"check": {"default": "mdi:cloud-search-outline"}, "rollback": {"default": "mdi:history"}}},
-  "services": {"install": {"service": "mdi:download"}, "rollback": {"service": "mdi:history"}, "refresh": {"service": "mdi:cloud-search-outline"}}
+  "entity": {
+    "button": {
+      "check": {
+        "default": "mdi:cloud-search-outline"
+      },
+      "rollback": {
+        "default": "mdi:undo-variant"
+      }
+    },
+    "sensor": {
+      "history": {
+        "default": "mdi:history"
+      }
+    },
+    "switch": {
+      "messages": {
+        "default": "mdi:bell",
+        "state": {
+          "off": "mdi:bell-off"
+        }
+      }
+    }
+  },
+  "services": {
+    "install": {
+      "service": "mdi:download"
+    },
+    "rollback": {
+      "service": "mdi:history"
+    },
+    "refresh": {
+      "service": "mdi:cloud-search-outline"
+    }
+  }
 }

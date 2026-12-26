@@ -64,7 +64,12 @@
         "title": "Settings",
         "data": {
           "interval": "Look for new versions every",
-          "keep_versions": "Old versions to keep"
+          "keep_versions": "Old versions to keep",
+          "notify_events": "Send a message for",
+          "notify_targets": "Send messages to"
+        },
+        "data_description": {
+          "notify_events": "Selecting nothing turns all messages off. The \"Messages\" switch is quicker."
         }
       }
     }
@@ -89,7 +94,8 @@
             "source": "Take versions from",
             "branch": "Branch (empty = default)",
             "filename": "Card file name (empty = automatic)",
-            "remove_files": "Delete the files when removing"
+            "remove_files": "Delete the files when removing",
+            "notify": "Messages for this repository"
           },
           "data_description": {
             "repository": "Pick from the list or type owner/name. 🔒 means private.",
@@ -108,7 +114,8 @@
             "source": "Take versions from",
             "branch": "Branch (empty = default)",
             "filename": "Card file name (empty = automatic)",
-            "remove_files": "Delete the files when removing"
+            "remove_files": "Delete the files when removing",
+            "notify": "Messages for this repository"
           },
           "data_description": {
             "apply": "Cards never need a restart.",
@@ -153,6 +160,19 @@
         "live": "Without a restart if possible",
         "restart": "Always after a restart"
       }
+    },
+    "notify_events": {
+      "options": {
+        "auto_update": "Updated automatically",
+        "restart_needed": "Restart needed",
+        "failed": "Automatic update failed",
+        "manual_update": "Updated or rolled back by hand"
+      }
+    },
+    "notify_targets": {
+      "options": {
+        "persistent_notification": "Home Assistant (bell)"
+      }
     }
   },
   "entity": {
@@ -162,6 +182,16 @@
       },
       "rollback": {
         "name": "Previous version"
+      }
+    },
+    "sensor": {
+      "history": {
+        "name": "Version history"
+      }
+    },
+    "switch": {
+      "messages": {
+        "name": "Messages"
       }
     }
   },
@@ -254,6 +284,30 @@
     },
     "reason_thread": {
       "message": "The integration runs its own background thread."
+    },
+    "notify_auto_update_title": {
+      "message": "{name} updated"
+    },
+    "notify_auto_update": {
+      "message": "Version {version} was installed automatically (before: {old_version})."
+    },
+    "notify_manual_update_title": {
+      "message": "{name}: version changed"
+    },
+    "notify_manual_update": {
+      "message": "Version {version} is active (before: {old_version})."
+    },
+    "notify_restart_needed_title": {
+      "message": "{name}: restart needed"
+    },
+    "notify_restart_needed": {
+      "message": "Version {version} is installed and becomes active with the next restart. See Repairs for the reason."
+    },
+    "notify_failed_title": {
+      "message": "{name}: update failed"
+    },
+    "notify_failed": {
+      "message": "Version {version} could not be installed, {old_version} stays active. {error}"
     }
   },
   "services": {

@@ -18,14 +18,17 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.util import dt as dt_util
 
 from . import files as fs
-from . import hotswap
+from . import hotswap, messages
 from .const import (
     APPLY_LIVE,
     BACKUP_DIR,
+    BUS_EVENT,
     CARD_DIR,
     CONF_APPLY,
     CONF_AUTO_ROLLBACK,
@@ -43,6 +46,16 @@ from .const import (
     DEFAULT_INTERVAL,
     DEFAULT_KEEP,
     DOMAIN,
+    EVENT_AUTO,
+    EVENT_FAILED,
+    EVENT_MANUAL,
+    EVENT_RESTART,
+    HISTORY_LENGTH,
+    HOW_AUTO,
+    HOW_FIRST,
+    HOW_KNOWN,
+    HOW_MANUAL,
+    HOW_ROLLBACK,
     KIND_AUTO,
     KIND_CARD,
     KIND_INTEGRATION,
@@ -115,6 +128,14 @@ class Installer:
     async def async_load(self) -> None:
         """Read what is installed."""
         self.records = (await self.store.async_load() or {}).get("repositories", {})
+        for record in self.records.values():
+            if "history" not in record:  # installed by 0.1.0, the time is unknown
+                versions = [(record.get("previous") or {}).get("version"), record["version"]]
+                record["history"] = [
+                    {"version": v, "from": None, "time": None, "how": HOW_KNOWN, "result": "live"}
+                    for v in versions
+                    if v
+                ]
 
     async def _save(self) -> None:
         await self.store.async_save({"repositories": self.records})
@@ -122,6 +143,21 @@ class Installer:
     def record(self, repo: str) -> dict[str, Any] | None:
         """Installed state of a repository."""
         return self.records.get(repo.lower())
+
+    async def add_history(self, repo: str, item: dict[str, Any]) -> bool:
+        """Add to the version history. Returns False for a repeated failure."""
+        if (record := self.record(repo)) is None:
+            return True
+        history = record.setdefault("history", [])
+        last = history[-1] if history else {}
+        if item["result"] == "failed" and (last.get("result"), last.get("version")) == (
+            "failed",
+            item["version"],
+        ):
+            return False
+        record["history"] = [*history, item][-HISTORY_LENGTH:]
+        await self._save()
+        return True
 
     def target(self, repo: str, record: dict[str, Any]) -> Path:
         """Folder of the installed files."""
@@ -564,8 +600,68 @@ class AccountCoordinator(DataUpdateCoordinator[dict[str, RepoState]]):
         """Subentry of a repository."""
         return next((s for s in self.subentries if s.data[CONF_REPO].lower() == repo.lower()), None)
 
-    async def install(self, subentry: ConfigSubentry, version: str | None = None) -> str:
-        """Download and install the newest or the given version."""
+    async def install(
+        self, subentry: ConfigSubentry, version: str | None = None, how: str = HOW_MANUAL
+    ) -> str:
+        """Install the newest or the given version, note it and tell the user."""
+        repo = subentry.data[CONF_REPO]
+        before = (self.installer.record(repo) or {}).get("version")
+        latest = ((self.data or {}).get(repo) or RepoState()).latest
+        target = version or (latest.version if latest else None)
+        try:
+            result = await self._install(subentry, version)
+        except HomeAssistantError as err:
+            if target:
+                detail = (err.translation_placeholders or {}).get("error") or str(err)
+                await self._note(subentry, how, before, target, "failed", detail)
+            raise
+        await self._note(subentry, how if before else HOW_FIRST, before, target or "", result)
+        return result
+
+    async def _note(
+        self, subentry: ConfigSubentry, how: str, before: str | None, version: str,
+        result: str, error: str | None = None,
+    ) -> None:
+        options = repo_options(subentry)
+        repo = options[CONF_REPO]
+        item = {
+            "version": version, "from": before, "time": dt_util.utcnow().isoformat(),
+            "how": how, "result": result,
+        }
+        if error:
+            item["error"] = error
+        newest = ((self.data or {}).get(repo) or RepoState()).latest
+        record = self.installer.record(repo)
+        if record and newest and record["version"] != newest.version:
+            # An older version was chosen, or the newest does not start: stay on this
+            # version until something newer than today's newest is published.
+            if how != HOW_AUTO or record.get("skip") == version:
+                record["skip"] = newest.version
+        new = await self.installer.add_history(repo, item)
+        self.async_update_listeners()
+        if not new:
+            return
+        self.hass.bus.async_fire(BUS_EVENT, {"repository": repo, **item})
+        if result == "failed":
+            # Whoever pressed the button already sees the error.
+            event = EVENT_FAILED if how == HOW_AUTO else None
+        elif result == "restart":
+            event = EVENT_RESTART
+        else:
+            event = {HOW_AUTO: EVENT_AUTO, HOW_MANUAL: EVENT_MANUAL, HOW_ROLLBACK: EVENT_MANUAL}.get(how)
+        if event is None or not messages.wanted(self.config_entry.options, options, event):
+            return
+        state = (self.data or {}).get(repo) or RepoState()
+        url = next((r.url for r in state.releases if r.version == version), None)
+        self.hass.async_create_background_task(
+            messages.send(
+                self.hass, self.config_entry.options, event, repo, url,
+                {"version": version, "old_version": before or "-", "error": error or ""},
+            ),
+            "best_store_message",
+        )
+
+    async def _install(self, subentry: ConfigSubentry, version: str | None) -> str:
         options = repo_options(subentry)
         repo = options[CONF_REPO]
         state = (self.data or {}).get(repo)
@@ -588,16 +684,18 @@ class AccountCoordinator(DataUpdateCoordinator[dict[str, RepoState]]):
             )
         except OSError as err:
             raise _error("write_failed", repository=repo, error=str(err)) from err
-        finally:
-            self.async_update_listeners()
 
     async def rollback(self, subentry: ConfigSubentry) -> str:
         """Return to the previous version."""
         options = {**repo_options(subentry), "account": self.config_entry.entry_id}
-        try:
-            return await self.installer.rollback(options[CONF_REPO], options, self.keep)
-        finally:
-            self.async_update_listeners()
+        repo = options[CONF_REPO]
+        before = (self.installer.record(repo) or {}).get("version")
+        # Listeners (and with them the automatic part) are woken by _note, once it is noted
+        # that the older version was chosen on purpose.
+        result = await self.installer.rollback(repo, options, self.keep)
+        version = (self.installer.record(repo) or {})["version"]
+        await self._note(subentry, HOW_ROLLBACK, before, version, result)
+        return result
 
     async def automatic(self) -> None:
         """First installation of new repositories and automatic updates."""
@@ -621,7 +719,7 @@ class AccountCoordinator(DataUpdateCoordinator[dict[str, RepoState]]):
                 continue
             self._tried[repo] = newest
             try:
-                await self.install(subentry)
+                await self.install(subentry, how=HOW_AUTO)
             except HomeAssistantError as err:
                 LOGGER.error("%s", err)
                 if not record:
@@ -649,8 +747,14 @@ class AccountCoordinator(DataUpdateCoordinator[dict[str, RepoState]]):
                 self._busy = False
 
         self._busy = False
-        self.config_entry.async_on_unload(self.async_add_listener(_changed))
-        _changed()
+
+        @callback
+        def _begin(_hass: HomeAssistant) -> None:
+            self.config_entry.async_on_unload(self.async_add_listener(_changed))
+            _changed()
+
+        # Exchanging an integration that is still starting would force a restart.
+        self.config_entry.async_on_unload(async_at_started(self.hass, _begin))
 
 
 def is_newer(release: Release, installed: str) -> bool:

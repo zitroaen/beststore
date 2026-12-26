@@ -32,6 +32,26 @@ CONF_KEEP = "keep_versions"
 DEFAULT_INTERVAL = 60
 DEFAULT_KEEP = 3
 
+CONF_NOTIFY_ENABLED = "notify_enabled"  # the switch entity
+CONF_NOTIFY_TARGETS = "notify_targets"
+CONF_NOTIFY_EVENTS = "notify_events"
+TARGET_HA = "persistent_notification"
+EVENT_AUTO = "auto_update"
+EVENT_MANUAL = "manual_update"
+EVENT_RESTART = "restart_needed"
+EVENT_FAILED = "failed"
+NOTIFY_EVENTS = [EVENT_AUTO, EVENT_RESTART, EVENT_FAILED, EVENT_MANUAL]
+DEFAULT_NOTIFY_EVENTS = [EVENT_AUTO, EVENT_RESTART, EVENT_FAILED]
+DEFAULT_NOTIFY_TARGETS = [TARGET_HA]
+
+HOW_AUTO = "auto"
+HOW_MANUAL = "manual"
+HOW_ROLLBACK = "rollback"
+HOW_FIRST = "first"
+HOW_KNOWN = "known"  # installed before the history existed
+HISTORY_LENGTH = 30
+BUS_EVENT = "best_store_version_changed"
+
 CONF_REPO = "repository"
 CONF_KIND = "kind"
 CONF_SOURCE = "source"
@@ -41,6 +61,7 @@ CONF_AUTO_UPDATE = "auto_update"
 CONF_APPLY = "apply"
 CONF_AUTO_ROLLBACK = "auto_rollback"
 CONF_REMOVE_FILES = "remove_files"
+CONF_NOTIFY = "notify"
 CONF_FILENAME = "filename"
 CONF_TAKEOVER = "takeover"
 
@@ -68,6 +89,7 @@ REPO_DEFAULTS = {
     CONF_APPLY: APPLY_LIVE,
     CONF_AUTO_ROLLBACK: True,
     CONF_REMOVE_FILES: True,
+    CONF_NOTIFY: True,
     CONF_TAKEOVER: False,
 }
 
