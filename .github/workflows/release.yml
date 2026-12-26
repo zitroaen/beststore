@@ -1,0 +1,19 @@
+name: Release
+# Erstellt ein Release, sobald eine neue Version in manifest.json auf main ankommt.
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v$(jq -r .version custom_components/best_store/manifest.json)"
+          git rev-parse -q --verify "refs/tags/$TAG" >/dev/null || gh release create "$TAG" --target "$GITHUB_SHA" --generate-notes
