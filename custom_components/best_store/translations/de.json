@@ -64,7 +64,12 @@
         "title": "Einstellungen",
         "data": {
           "interval": "Nach neuen Versionen suchen alle",
-          "keep_versions": "Alte Versionen aufheben"
+          "keep_versions": "Alte Versionen aufheben",
+          "notify_events": "Mitteilung senden bei",
+          "notify_targets": "Mitteilung senden an"
+        },
+        "data_description": {
+          "notify_events": "Nichts auswählen schaltet alle Mitteilungen ab. Schneller geht es mit dem Schalter „Mitteilungen“."
         }
       }
     }
@@ -89,7 +94,8 @@
             "source": "Versionen beziehen aus",
             "branch": "Branch (leer = Standard)",
             "filename": "Dateiname der Karte (leer = automatisch)",
-            "remove_files": "Beim Entfernen auch die Dateien löschen"
+            "remove_files": "Beim Entfernen auch die Dateien löschen",
+            "notify": "Mitteilungen für dieses Repository"
           },
           "data_description": {
             "repository": "Aus der Liste wählen oder als besitzer/name eingeben. 🔒 steht für privat.",
@@ -108,7 +114,8 @@
             "source": "Versionen beziehen aus",
             "branch": "Branch (leer = Standard)",
             "filename": "Dateiname der Karte (leer = automatisch)",
-            "remove_files": "Beim Entfernen auch die Dateien löschen"
+            "remove_files": "Beim Entfernen auch die Dateien löschen",
+            "notify": "Mitteilungen für dieses Repository"
           },
           "data_description": {
             "apply": "Karten brauchen nie einen Neustart.",
@@ -153,6 +160,19 @@
         "live": "Ohne Neustart, wenn möglich",
         "restart": "Immer erst nach einem Neustart"
       }
+    },
+    "notify_events": {
+      "options": {
+        "auto_update": "Automatisch aktualisiert",
+        "restart_needed": "Neustart nötig",
+        "failed": "Automatisches Update fehlgeschlagen",
+        "manual_update": "Von Hand aktualisiert oder zurückgesetzt"
+      }
+    },
+    "notify_targets": {
+      "options": {
+        "persistent_notification": "Home Assistant (Glocke)"
+      }
     }
   },
   "entity": {
@@ -162,6 +182,16 @@
       },
       "rollback": {
         "name": "Vorige Version"
+      }
+    },
+    "sensor": {
+      "history": {
+        "name": "Versionsverlauf"
+      }
+    },
+    "switch": {
+      "messages": {
+        "name": "Mitteilungen"
       }
     }
   },
@@ -254,6 +284,30 @@
     },
     "reason_thread": {
       "message": "Die Integration lässt einen eigenen Hintergrundprozess laufen."
+    },
+    "notify_auto_update_title": {
+      "message": "{name} aktualisiert"
+    },
+    "notify_auto_update": {
+      "message": "Version {version} wurde automatisch installiert (vorher {old_version})."
+    },
+    "notify_manual_update_title": {
+      "message": "{name}: Version gewechselt"
+    },
+    "notify_manual_update": {
+      "message": "Version {version} ist aktiv (vorher {old_version})."
+    },
+    "notify_restart_needed_title": {
+      "message": "{name}: Neustart nötig"
+    },
+    "notify_restart_needed": {
+      "message": "Version {version} ist installiert und wird mit dem nächsten Neustart aktiv. Den Grund findest du unter Reparaturen."
+    },
+    "notify_failed_title": {
+      "message": "{name}: Update fehlgeschlagen"
+    },
+    "notify_failed": {
+      "message": "Version {version} konnte nicht installiert werden, {old_version} bleibt aktiv. {error}"
     }
   },
   "services": {
