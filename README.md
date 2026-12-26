@@ -43,6 +43,28 @@ Dann wird die neue Version abgelegt, und unter **Reparaturen** steht der Grund m
 
 Home Assistant sieht diesen Austausch nicht offiziell vor. Passt er nach einem großen Update nicht mehr, fällt der Store auf den Neustart zurück.
 
+## Mitteilungen
+
+Unter **Best Store → Zahnrad am GitHub-Konto** wählst du, wobei eine Mitteilung kommt (automatisch aktualisiert, Neustart nötig, automatisches Update fehlgeschlagen, von Hand geändert) und wohin sie geht (Glocke in Home Assistant, einzelne Handys).
+
+Abschalten geht für alles mit dem Schalter „Mitteilungen“ am Konto oder für ein einzelnes Repository in dessen Einstellungen.
+
+## Versionsverlauf
+
+Jedes Repository hat einen Sensor „Versionsverlauf“. Sein Zustand ist die installierte Version, der Verlauf in Home Assistant zeigt also die Zeitleiste. Im Attribut `history` stehen die letzten 30 Vorgänge mit Zeit, vorheriger Version, Auslöser und Ergebnis, auch fehlgeschlagene. Als Tabelle in einer Markdown-Karte (Entität anpassen):
+
+```
+| Wann | Version | Vorher | Auslöser | Ergebnis |
+|---|---|---|---|---|
+{% for h in state_attr('sensor.bestboilercard_versionsverlauf', 'history') -%}
+| {{ as_timestamp(h.time) | timestamp_custom('%d.%m.%Y %H:%M') if h.time else '–' }} | {{ h.version }} | {{ h['from'] or '–' }} | {{ {'auto': 'automatisch', 'manual': 'von Hand', 'rollback': 'zurückgesetzt', 'first': 'erste Installation', 'known': 'vor 0.2.0'}[h.how] }} | {{ {'live': 'aktiv', 'restart': 'nach Neustart', 'failed': 'fehlgeschlagen'}[h.result] }} |
+{% endfor %}
+```
+
+Für Automationen gibt es außerdem das Ereignis `best_store_version_changed`.
+
+Wer bei eingeschalteter Automatik bewusst auf eine ältere Version geht, bleibt dort, bis etwas Neueres als die übersprungene Version erscheint.
+
 ## Gut zu wissen
 
 - Karten liegen wie üblich unter `/local/`. Wer dein Home Assistant erreicht und die genaue Adresse kennt, kann die Datei ohne Anmeldung laden. Keine Geheimnisse in Karten schreiben.
