@@ -27,6 +27,7 @@ from .const import (
     APPLIES,
     AUTH_APP,
     AUTH_TOKEN,
+    CONF_ADOPT,
     CONF_APP_SLUG,
     CONF_APPLY,
     CONF_AUTH,
@@ -73,6 +74,7 @@ from .github import (
     device_start,
     device_wait,
 )
+from . import marketplace
 from .messages import push_services
 
 
@@ -317,6 +319,7 @@ class RepositoryFlow(ConfigSubentryFlow):
         """Initialize."""
         self._data: dict[str, Any] = {}
         self._domain = ""
+        self._version = ""
 
     def _client(self) -> GitHubClient:
         return self.hass.data[DOMAIN].client(self._get_entry())  # shares the token refresh
@@ -353,6 +356,17 @@ class RepositoryFlow(ConfigSubentryFlow):
                     if domain == DOMAIN:
                         return self.async_abort(reason="not_itself")
                     installer = self.hass.data[DOMAIN]
+                    if marketplace.owns(self.hass, details["full_name"]) and not installer.record(
+                        details["full_name"]
+                    ):
+                        try:
+                            found = marketplace.check(self.hass, details["full_name"])
+                        except marketplace.HandoverError as err:
+                            return self.async_abort(
+                                reason="no_handover", description_placeholders={"error": str(err)}
+                            )
+                        self._version = found.version
+                        return await self.async_step_from_marketplace()
                     folder = Path(self.hass.config.path("custom_components", domain or "-"))
                     if (
                         domain
@@ -400,6 +414,21 @@ class RepositoryFlow(ConfigSubentryFlow):
             return None
         return next((f["name"] for f in folders if f["type"] == "dir"), None)
 
+    async def async_step_from_marketplace(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        """Installed by the Marketplace: change the owner, keep everything else."""
+        if user_input is not None:
+            self._data[CONF_ADOPT] = True
+            return self._create()
+        return self.async_show_form(
+            step_id="from_marketplace",
+            data_schema=vol.Schema({}),
+            description_placeholders={
+                "repository": self._data[CONF_REPO], "version": self._version
+            },
+        )
+
     async def async_step_takeover(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
         """The integration is already there, for example from the Marketplace."""
         if user_input is not None:
@@ -419,7 +448,7 @@ class RepositoryFlow(ConfigSubentryFlow):
         """Change the options of a repository."""
         subentry = self._get_reconfigure_subentry()
         if user_input is not None:
-            keep = {k: subentry.data[k] for k in (CONF_REPO, CONF_TAKEOVER) if k in subentry.data}
+            keep = {k: subentry.data[k] for k in (CONF_REPO, CONF_TAKEOVER, CONF_ADOPT) if k in subentry.data}
             return self.async_update_and_abort(
                 self._get_entry(), subentry, data={**user_input, **keep}
             )

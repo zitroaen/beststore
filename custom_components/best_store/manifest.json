@@ -3,7 +3,8 @@
   "name": "Best Store",
   "after_dependencies": [
     "frontend",
-    "lovelace"
+    "lovelace",
+    "marketplace"
   ],
   "codeowners": [
     "@zitroaen"
@@ -19,5 +20,5 @@
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/zitroaen/beststore/issues",
   "requirements": [],
-  "version": "0.2.0"
+  "version": "0.3.0"
 }

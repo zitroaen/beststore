@@ -48,6 +48,7 @@ HOW_AUTO = "auto"
 HOW_MANUAL = "manual"
 HOW_ROLLBACK = "rollback"
 HOW_FIRST = "first"
+HOW_ADOPTED = "adopted"  # taken over from the Marketplace
 HOW_KNOWN = "known"  # installed before the history existed
 HISTORY_LENGTH = 30
 BUS_EVENT = "best_store_version_changed"
@@ -64,6 +65,7 @@ CONF_REMOVE_FILES = "remove_files"
 CONF_NOTIFY = "notify"
 CONF_FILENAME = "filename"
 CONF_TAKEOVER = "takeover"
+CONF_ADOPT = "adopt"  # take over from the Marketplace
 
 KIND_AUTO = "auto"
 KIND_CARD = "card"
@@ -91,6 +93,7 @@ REPO_DEFAULTS = {
     CONF_REMOVE_FILES: True,
     CONF_NOTIFY: True,
     CONF_TAKEOVER: False,
+    CONF_ADOPT: False,
 }
 
 NOT_INSTALLED = "-"

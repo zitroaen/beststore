@@ -24,12 +24,13 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from homeassistant.util import dt as dt_util
 
 from . import files as fs
-from . import hotswap, messages
+from . import hotswap, marketplace, messages
 from .const import (
     APPLY_LIVE,
     BACKUP_DIR,
     BUS_EVENT,
     CARD_DIR,
+    CONF_ADOPT,
     CONF_APPLY,
     CONF_AUTO_ROLLBACK,
     CONF_AUTO_UPDATE,
@@ -51,6 +52,7 @@ from .const import (
     EVENT_MANUAL,
     EVENT_RESTART,
     HISTORY_LENGTH,
+    HOW_ADOPTED,
     HOW_AUTO,
     HOW_FIRST,
     HOW_KNOWN,
@@ -180,8 +182,82 @@ class Installer:
         )
 
     def _clear_issues(self, repo: str) -> None:
-        for key in ("restart", "failed", "rolled_back", "yaml_resource", "still_used"):
+        for key in ("restart", "failed", "rolled_back", "yaml_resource", "still_used", "handover_failed"):
             ir.async_delete_issue(self.hass, DOMAIN, f"{key}_{fs.slug(repo)}")
+
+    # ---- takeover from the Marketplace --------------------------------------
+
+    async def adopt(self, repo: str, options: dict[str, Any]) -> str:
+        """Become the owner of what the Marketplace installed. Returns the version.
+
+        Nothing is downloaded, updated, unloaded or restarted. An integration keeps
+        running from the same files. The files of a card are copied, and its dashboard
+        resource is pointed to the copy.
+        """
+        async with self.lock:
+            if self.record(repo):
+                raise _error("handover_failed", repository=repo, error="already installed")
+            try:
+                found = marketplace.check(self.hass, repo)
+            except marketplace.HandoverError as err:
+                raise _error("handover_failed", repository=repo, error=str(err)) from err
+            record: dict[str, Any] = {
+                "kind": found.kind, "domain": found.domain, "file": found.file,
+                "version": found.version, "account": options.get("account"),
+                CONF_REMOVE_FILES: options[CONF_REMOVE_FILES],
+                "restart_pending": "pending" if found.pending_restart else None,
+            }
+            resources_before: list[dict[str, Any]] = []
+            if found.kind == KIND_INTEGRATION:
+                manifest = await self.hass.async_add_executor_job(
+                    fs.read_manifest, self.components / (found.domain or "-")
+                )
+                if not manifest or manifest.get("domain") != found.domain:
+                    raise _error("handover_failed", repository=repo, error="files are missing")
+                if any(o.get("domain") == found.domain for o in self.records.values()):
+                    raise _error("already_there", domain=found.domain or "")
+            else:
+                target = self.target(repo, record)
+
+                def _copy() -> bool:
+                    content = fs.read_tree(found.folder)
+                    if not found.file or found.file not in content:
+                        return False
+                    staged = self.www / f".{CARD_DIR}_staged"
+                    fs.write_tree(staged, content)
+                    fs.swap_in(staged, target)
+                    return True
+
+                if not await self.hass.async_add_executor_job(_copy):
+                    raise _error("handover_failed", repository=repo, error="files are missing")
+                if (resources := self._resources()) is not None:
+                    await resources.async_get_info()
+                    resources_before = [dict(i) for i in resources.async_items()]
+                base = f"/local/{CARD_DIR}/{fs.slug(repo)}/{quote(found.file or '')}"
+                await self._register_resource(repo, record, base, found.version)
+            self.records[repo.lower()] = record
+            await self._save()
+            try:
+                await marketplace.release(self.hass, repo)
+            except Exception as err:
+                LOGGER.exception("The Marketplace did not release %s", repo)
+                if marketplace.owns(self.hass, repo):
+                    self.records.pop(repo.lower(), None)
+                    await self._save()
+                    await self._restore_resources(resources_before, record)
+                raise _error("handover_failed", repository=repo, error=str(err)) from err
+            self._clear_issues(repo)
+            return found.version
+
+    async def _restore_resources(self, before: list[dict[str, Any]], record: dict[str, Any]) -> None:
+        if (resources := self._resources()) is None or not before:
+            return
+        for item in before:
+            now = next((i for i in resources.async_items() if i["id"] == item["id"]), None)
+            if now and now["url"] != item["url"]:
+                await resources.async_update_item(item["id"], {"url": item["url"]})
+                return
+        await self._remove_resource(record)
 
     # ---- install ----------------------------------------------------------
 
@@ -449,7 +525,7 @@ class Installer:
         for item in resources.async_items():
             path = str(item.get("url", "")).split("?")[0]
             # A copy placed in /local by hand would define the same card a second time.
-            by_hand = path.startswith("/local/") and path.rsplit("/", 1)[1].lower() == file_name
+            by_hand = path.startswith(("/local/", "/hacsfiles/")) and path.rsplit("/", 1)[1].lower() == file_name
             in_store = path.startswith(f"/local/{CARD_DIR}/")
             if item["id"] == record.get("resource") or path == base or (by_hand and not in_store):
                 ours.append(item)
@@ -635,7 +711,7 @@ class AccountCoordinator(DataUpdateCoordinator[dict[str, RepoState]]):
         if record and newest and record["version"] != newest.version:
             # An older version was chosen, or the newest does not start: stay on this
             # version until something newer than today's newest is published.
-            if how != HOW_AUTO or record.get("skip") == version:
+            if how not in (HOW_AUTO, HOW_ADOPTED) or record.get("skip") == version:
                 record["skip"] = newest.version
         new = await self.installer.add_history(repo, item)
         self.async_update_listeners()
@@ -666,6 +742,9 @@ class AccountCoordinator(DataUpdateCoordinator[dict[str, RepoState]]):
         repo = options[CONF_REPO]
         state = (self.data or {}).get(repo)
         release = state.latest if state else None
+        if not self.installer.record(repo) and marketplace.owns(self.hass, repo):
+            # Two owners would overwrite each other's files.
+            raise _error("handover_failed", repository=repo, error="Marketplace")
         if version and (not release or release.version != version):
             release = next((r for r in (state.releases if state else []) if r.version == version), None)
         if release is None:
@@ -707,6 +786,11 @@ class AccountCoordinator(DataUpdateCoordinator[dict[str, RepoState]]):
             if not state or not state.latest:
                 continue
             newest = state.latest.version
+            if not record and options[CONF_ADOPT] and marketplace.owns(self.hass, repo):
+                if self._tried.get(repo) != HOW_ADOPTED:
+                    self._tried[repo] = HOW_ADOPTED
+                    await self._adopt(subentry, options)
+                continue
             if record and (
                 not options[CONF_AUTO_UPDATE]
                 or record["version"] == newest
@@ -726,6 +810,22 @@ class AccountCoordinator(DataUpdateCoordinator[dict[str, RepoState]]):
                     self.installer._issue(  # noqa: SLF001
                         repo, "failed", ir.IssueSeverity.ERROR, False, version=newest, error=str(err)
                     )
+
+    async def _adopt(self, subentry: ConfigSubentry, options: dict[str, Any]) -> None:
+        repo = options[CONF_REPO]
+        try:
+            version = await self.installer.adopt(
+                repo, {**options, "account": self.config_entry.entry_id}
+            )
+        except HomeAssistantError as err:
+            LOGGER.error("%s", err)
+            self.installer._issue(  # noqa: SLF001
+                repo, "handover_failed", ir.IssueSeverity.WARNING, False,
+                error=(err.translation_placeholders or {}).get("error") or str(err),
+            )
+            return
+        LOGGER.info("Took over %s %s from the Marketplace", repo, version)
+        await self._note(subentry, HOW_ADOPTED, None, version, "live")
 
     _tried: dict[str, str]
 
